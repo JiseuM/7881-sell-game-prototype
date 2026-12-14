@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>我要卖 · 选择游戏（5160 原型）</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+<aside class="rules" aria-label="原型规则说明">
+  <header class="rules-head">
+    <div class="rules-kicker">需求 5160 · 优化 APP「我要卖」流程与交互</div>
+    <h1 class="rules-title">选择游戏页 · 规则说明</h1>
+    <p class="rules-sub">右侧为高保真交互原型，数据均为 mock。以下规则与 Wiki PRD 一致，可用页面右下角「演示」切换空态场景验证。</p>
+    <div class="rules-meta">
+      <span>Wiki 40158869</span>
+      <span>默认页签：全部</span>
+      <span>一行 5 个</span>
+    </div>
+  </header>
+
+  <section class="rule">
+    <h2><i>1</i>页面结构（自上而下）</h2>
+    <ol>
+      <li><b>历史发布</b>：近 90 天发布过的游戏。默认<b>收起</b>，仅显示标题行；展开后 2 行、最多 10 个。</li>
+      <li><b>猜你想卖</b>：按保留行为发生时间倒序，最多 10 个；一屏 5 个，超过 5 个横向滑动，≤5 个静态排列。</li>
+      <li><b>热门推荐</b>：3 行、最多 15 个；游戏库无热门标签时整个模块隐藏。</li>
+      <li><b>全部游戏</b>：按首字母分组，每组一行 5 个；带 HOT / NEW / 端手同步角标。</li>
+    </ol>
+  </section>
+
+  <section class="rule">
+    <h2><i>2</i>页签与过滤</h2>
+    <ul>
+      <li>页签为 <b>全部 / 手游 / 端游 / 魔兽系列</b>，进入页面默认选中「全部」。</li>
+      <li>页签在当前页直接切换，<b>不再进入发布中转页</b>。</li>
+      <li>历史发布、猜你想卖、热门推荐、全部游戏<b>均按页签过滤</b>；某模块过滤后无数据则<b>隐藏，下方模块整体上移</b>。</li>
+      <li>魔兽系列页签下仅展示魔兽相关游戏，猜你想卖与热门推荐为空时只保留全部游戏。</li>
+    </ul>
+  </section>
+
+  <section class="rule">
+    <h2><i>3</i>点击与跳转</h2>
+    <ul>
+      <li>点击任一游戏：<b>直接进入发布表单</b>（取消原有中转页），仅选中该游戏，商品标题、价格等<b>不预填</b>。</li>
+      <li>发布成功后，该游戏写入「历史发布」并置顶，最多保留 10 个。</li>
+      <li>右侧定位条：顶部「热」定位<b>热门推荐</b>，字母定位对应首字母分组；滚动时高亮当前分组。</li>
+      <li>搜索：按游戏名或首字母实时过滤，无结果展示空态。</li>
+    </ul>
+  </section>
+
+  <section class="rule">
+    <h2><i>4</i>空态与降级</h2>
+    <ul>
+      <li><b>新用户</b>（近 90 天无发布、估价、购买、浏览行为）：隐藏历史发布与猜你想卖。</li>
+      <li>历史发布与猜你想卖<b>允许重叠</b>：同一游戏可同时出现在两个模块。</li>
+      <li>只隐藏无数据的模块，其余模块顺序不变、自动上移。</li>
+    </ul>
+  </section>
+
+  <section class="rule">
+    <h2><i>5</i>演示场景</h2>
+    <dl class="rule-dl">
+      <dt>默认数据</dt><dd>全部页签，四个模块均有数据</dd>
+      <dt>新用户空态</dt><dd>隐藏历史发布与猜你想卖</dd>
+      <dt>魔兽系列页签</dt><dd>猜你想卖、热门推荐为空，仅保留全部游戏</dd>
+      <dt>无热门推荐</dt><dd>游戏库无热门标签，隐藏热门推荐</dd>
+      <dt>清空历史发布</dt><dd>仅隐藏历史发布，其余模块保留</dd>
+    </dl>
+  </section>
+
+  <section class="rule rule-pending">
+    <h2><i>!</i>待确认</h2>
+    <ul>
+      <li>魔兽系列页签是否保留。</li>
+      <li>猜你想卖权重口径（3 类 / 4 类）。</li>
+      <li>热门推荐排序规则与接口层是否纳入本期。</li>
+      <li>需求状态、报表与埋点口径。</li>
+    </ul>
+  </section>
+
+  <footer class="rules-foot">
+    <span>静态原型 · 数据均为 mock</span>
+    <a id="repoLink" href="#" target="_blank" rel="noreferrer" hidden>GitHub 仓库</a>
+  </footer>
+</aside>
+
+<div class="phone" id="phone">
+  <div class="statusbar">
+    <span class="time">19:21</span>
+    <span class="status-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3.2a10.5 10.5 0 0 1 14 0"/><path d="M3.6 5.9a6.6 6.6 0 0 1 8.8 0"/><path d="M6.2 8.5a2.8 2.8 0 0 1 3.6 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true"><rect x="0.6" y="0.6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity=".35"/><rect x="2.2" y="2.2" width="17.8" height="7.6" rx="1.8" fill="currentColor"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="nav">
+    <button class="back" data-act="back" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="search" placeholder="请搜索您心仪的游戏" autocomplete="off">
+    </div>
+  </header>
+
+  <main class="screen" id="screen">
+    <div class="tabs-wrap">
+      <nav class="tabs" id="tabs" aria-label="游戏分类">
+        <button class="tab active" data-act="tab" data-tab="all">全部</button>
+        <button class="tab" data-act="tab" data-tab="mobile">手游</button>
+        <button class="tab" data-act="tab" data-tab="pc">端游</button>
+        <button class="tab" data-act="tab" data-tab="wow">魔兽系列</button>
+      </nav>
+    </div>
+    <div id="content"></div>
+  </main>
+
+  <div class="publish-view" id="publishView" hidden>
+    <div class="pub-nav">
+      <button class="back" data-act="close-publish" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="pub-title">发布商品</div>
+      <span class="pub-step">1/3</span>
+    </div>
+    <div class="pub-body" id="pubBody"></div>
+    <div class="pub-footer">
+      <button class="primary" data-act="submit-publish">发布</button>
+    </div>
+  </div>
+
+  <div class="alpha-index" id="alphaIndex" aria-label="字母定位"></div>
+  <button class="demo-fab" data-act="open-demo" aria-label="演示场景">演示</button>
+
+  <div class="mask" id="mask" data-act="close-sheet"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+</div>
+<script src="mock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
