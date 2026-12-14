@@ -108,6 +108,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .rules-foot a { color: var(--accent); text-decoration: none; }
 .rules-foot a:hover { text-decoration: underline; }
+.rules-links { display: flex; gap: 10px; }
 
 /* 手机壳 */
 .phone {
