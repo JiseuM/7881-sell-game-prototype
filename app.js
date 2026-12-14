@@ -65,7 +65,7 @@ function coverStyle(g) {
   return 'background:linear-gradient(135deg,' + g.colors[0] + ',' + g.colors[1] + ')';
 }
 
-function card(g) {
+function card(g, reason) {
   return '<button class="game" data-act="pick" data-id="' + g.id + '" aria-label="选择 ' + esc(g.name) + '">' +
     '<span class="cover" style="' + coverStyle(g) + '">' +
       (g.hot ? '<span class="badge-hot">HOT</span>' : '') +
@@ -74,6 +74,7 @@ function card(g) {
       '<span class="abbr">' + esc(g.abbr) + '</span>' +
     '</span>' +
     '<span class="gname">' + esc(g.name) + '</span>' +
+    (reason ? '<span class="greason' + (reason === '预发布' ? ' accent' : '') + '">' + esc(reason) + '</span>' : '') +
   '</button>';
 }
 
@@ -95,8 +96,31 @@ function renderGuess(items) {
       '<span class="sec-title">猜你想卖</span>' +
       (scroll ? '<span class="sec-hint">左右滑动</span>' : '') +
     '</div>' +
-    '<div class="' + (scroll ? 'guess-row' : 'grid') + '">' + items.map(card).join('') + '</div>' +
+    '<div class="' + (scroll ? 'guess-row' : 'grid') + '">' +
+      items.map(function (x) { return card(x.g, x.reason); }).join('') +
+    '</div>' +
   '</section>';
+}
+
+const GUESS_PRIORITY = { '预发布': 5, '发布': 4, '估价': 3, '购买': 2, '浏览': 1 };
+
+function buildGuess() {
+  const best = {};
+  GUESS.forEach(function (x) {
+    const priority = GUESS_PRIORITY[x.reason] || 0;
+    const cur = best[x.id];
+    if (!cur || priority > cur.priority ||
+        (priority === cur.priority && x.daysAgo < cur.daysAgo)) {
+      best[x.id] = { id: x.id, reason: x.reason, daysAgo: x.daysAgo, priority: priority };
+    }
+  });
+  return Object.keys(best)
+    .map(function (id) { return best[id]; })
+    .filter(function (x) { return x.daysAgo <= 90; })
+    .sort(function (a, b) { return a.daysAgo - b.daysAgo; })
+    .map(function (x) { return { g: gameById(x.id), reason: x.reason }; })
+    .filter(function (x) { return x.g && inTab(x.g); })
+    .slice(0, 10);
 }
 
 function renderHot(items) {
@@ -172,11 +196,7 @@ function render() {
     .filter(function (g) { return g && inTab(g); })
     .slice(0, 10);
 
-  const guess = state.guessOff ? [] : GUESS.slice()
-    .sort(function (a, b) { return a.daysAgo - b.daysAgo; })
-    .map(function (x) { return gameById(x.id); })
-    .filter(function (g) { return g && inTab(g); })
-    .slice(0, 10);
+  const guess = state.guessOff ? [] : buildGuess();
 
   const hot = state.hotOff ? [] : HOT_IDS
     .map(function (id) { return gameById(id); })

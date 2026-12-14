@@ -97,16 +97,22 @@ const HOT_IDS = [
   'cfshou', 'ys', 'sgsh', 'mc', 'smzd', 'tymddsy', 'gy'
 ];
 
-/* 猜你想卖：发布 / 估价 / 购买 / 浏览，按保留行为的发生时间倒序 */
+/* 猜你想卖：预发布 / 发布 / 估价 / 购买 / 浏览
+   优先级 预发布 ＞ 发布 ＞ 估价 ＞ 购买 ＞ 浏览；同一游戏只保留最高优先级行为，
+   再按该行为发生时间倒序（最近 → 最远），最多 10 个 */
 const GUESS = [
-  { id: 'wzry', reason: '发布', daysAgo: 1 },
-  { id: 'jdq', reason: '发布', daysAgo: 2 },
+  { id: 'jxsj4', reason: '预发布', daysAgo: 0 },
+  { id: 'jdq', reason: '购买', daysAgo: 3 },
+  { id: 'jdq', reason: '浏览', daysAgo: 80 },
+  { id: 'cszxxd', reason: '预发布', daysAgo: 4 },
   { id: 'ys', reason: '估价', daysAgo: 5 },
   { id: 'hpjy', reason: '购买', daysAgo: 6 },
   { id: 'mc', reason: '浏览', daysAgo: 8 },
   { id: 'dnf', reason: '购买', daysAgo: 10 },
   { id: 'bhxqtd', reason: '浏览', daysAgo: 12 },
-  { id: 'lol', reason: '估价', daysAgo: 15 }
+  { id: 'lol', reason: '估价', daysAgo: 15 },
+  { id: 'wzry', reason: '发布', daysAgo: 80 },
+  { id: 'wzry', reason: '浏览', daysAgo: 1 }
 ];
 
 /* 历史发布：近 90 天内发布过的游戏，按最近发布时间倒序 */

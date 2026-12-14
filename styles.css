@@ -382,6 +382,13 @@ button { -webkit-tap-highlight-color: transparent; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.greason {
+  margin-top: -3px;
+  color: #b3b5bb;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.greason.accent { color: var(--accent); font-weight: 600; }
 
 /* 猜你想卖：横滑 */
 .guess-row {
