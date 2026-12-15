@@ -14,7 +14,7 @@ const state = {
   tab: 'all',
   q: '',
   history: loadHistory(),
-  historyOpen: true,
+  historyMode: 'peek',
   hotOff: false,
   guessOff: false,
   scenario: 'default',
@@ -40,6 +40,13 @@ function saveHistory() {
 
 function gameById(id) {
   return GAMES.filter(function (g) { return g.id === id; })[0] || null;
+}
+
+/* 历史发布只记录非账号类发布路径 */
+function isAccountPath(path) {
+  return String(path).split('/').some(function (part) {
+    return part.indexOf('账号') > -1;
+  });
 }
 
 function inTab(g) {
@@ -70,7 +77,7 @@ function coverStyle(g) {
   return 'background:linear-gradient(135deg,' + g.colors[0] + ',' + g.colors[1] + ')';
 }
 
-function card(g, reason) {
+function card(g) {
   return '<button class="game" data-act="pick" data-id="' + g.id + '" aria-label="选择 ' + esc(g.name) + '">' +
     '<span class="cover" style="' + coverStyle(g) + '">' +
       (g.hot ? '<span class="badge-hot">HOT</span>' : '') +
@@ -79,35 +86,49 @@ function card(g, reason) {
       '<span class="abbr">' + esc(g.abbr) + '</span>' +
     '</span>' +
     '<span class="gname">' + esc(g.name) + '</span>' +
-    (reason ? '<span class="greason' + (reason === '预发布' ? ' accent' : '') + '">' + esc(reason) + '</span>' : '') +
   '</button>';
 }
 
 function renderHistory(items) {
+  const expanded = state.historyMode === 'expanded';
+  const hidden = state.historyMode === 'hidden';
   return '<section class="section" id="sec-history">' +
-    '<button class="sec-head as-btn" data-act="toggle-history" aria-expanded="' + state.historyOpen + '">' +
+    '<button class="sec-head as-btn" data-act="toggle-history" aria-expanded="' + !hidden + '">' +
       '<span class="sec-title">历史发布</span>' +
-      '<span class="chev' + (state.historyOpen ? ' open' : '') + '">' + icon('down') + '</span>' +
+      '<span class="chev' + (expanded ? ' open' : '') + '">' + icon('down') + '</span>' +
     '</button>' +
-    (state.historyOpen ? '<ol class="hist-list">' + items.map(function (x, i) {
-      return '<li><button class="hist-item" data-act="pick" data-id="' + x.g.id + '" ' +
-        'data-path="' + esc(x.path) + '" aria-label="按历史路径发布 ' + esc(x.path) + '">' +
-        '<span class="hist-idx">' + (i + 1) + '.</span>' +
-        '<span class="hist-path">' + esc(x.path) + '</span>' +
-      '</button></li>';
-    }).join('') + '</ol>' : '') +
+    (hidden ? '' :
+      '<ol class="hist-list' + (expanded ? ' expanded' : '') + '">' + items.map(function (x, i) {
+        return '<li><button class="hist-item" data-act="pick" data-id="' + x.g.id + '" ' +
+          'data-path="' + esc(x.path) + '" aria-label="第 ' + (i + 1) + ' 条历史发布 ' + esc(x.path) + '">' +
+          '<span class="hist-idx">' + (i + 1) + '.</span>' +
+          '<span class="hist-path">' + esc(x.path) + '</span>' +
+        '</button></li>';
+      }).join('') + '</ol>') +
   '</section>';
 }
 
 function renderGuess(items) {
   const scroll = items.length > 5;
+  const pages = Math.ceil(items.length / 5);
+  const dots = scroll && pages > 1
+    ? '<div class="guess-dots">' + Array.apply(null, { length: pages }).map(function (_, i) {
+        return '<button class="guess-dot' + (i === 0 ? ' active' : '') + '" data-act="guess-dot" ' +
+          'data-page="' + i + '" aria-label="第 ' + (i + 1) + ' 页"></button>';
+      }).join('') + '</div>'
+    : '';
   return '<section class="section" id="sec-guess">' +
     '<div class="sec-head">' +
       '<span class="sec-title">猜你想卖</span>' +
     '</div>' +
-    '<div class="' + (scroll ? 'guess-row' : 'grid') + '">' +
-      items.map(function (x) { return card(x.g, x.reason); }).join('') +
-    '</div>' +
+    (scroll
+      ? '<div class="guess-wrap"><div class="guess-row">' +
+          items.map(function (x) { return card(x.g); }).join('') +
+        '</div></div>'
+      : '<div class="grid">' +
+          items.map(function (x) { return card(x.g); }).join('') +
+        '</div>') +
+    dots +
   '</section>';
 }
 
@@ -167,6 +188,18 @@ function renderList(list) {
   '</section>';
 }
 
+/* 历史发布列表：按页签过滤 + 仅保留非账号路径，最多 10 条 */
+function buildHistory() {
+  return state.history
+    .map(function (rec) {
+      const g = gameById(rec.id);
+      if (!g || !inTab(g) || isAccountPath(rec.path)) return null;
+      return { g: g, path: rec.path };
+    })
+    .filter(Boolean)
+    .slice(0, 10);
+}
+
 function renderSearch() {
   const q = state.q.trim().toLowerCase();
   const list = GAMES.filter(function (g) {
@@ -197,14 +230,7 @@ function render() {
     return;
   }
 
-  const history = state.history
-    .map(function (rec) {
-      const g = gameById(rec.id);
-      if (!g || !inTab(g)) return null;
-      return { g: g, path: rec.path };
-    })
-    .filter(Boolean)
-    .slice(0, 10);
+  const history = buildHistory();
 
   const guess = state.guessOff ? [] : buildGuess();
 
@@ -228,6 +254,26 @@ function render() {
   const letters = groupByLetter(list).map(function (gr) { return gr.letter; });
   renderIndex(letters, hot.length > 0);
   updateIndexActive();
+
+  const guessRow = $('.guess-row');
+  if (guessRow) guessRow.addEventListener('scroll', syncGuessHint, { passive: true });
+  syncGuessHint();
+}
+
+/* 猜你想卖横滑提示：行尾渐隐 + 圆点跟随 */
+function syncGuessHint() {
+  const row = $('.guess-row');
+  if (!row) return;
+  const max = row.scrollWidth - row.clientWidth;
+  const wrap = row.parentNode;
+  if (wrap && wrap.classList.contains('guess-wrap')) {
+    wrap.classList.toggle('at-end', max <= 1 || row.scrollLeft >= max - 2);
+  }
+  const dots = $$('.guess-dot');
+  if (!dots.length) return;
+  const ratio = max > 1 ? row.scrollLeft / max : 0;
+  const active = Math.round(ratio * (dots.length - 1));
+  dots.forEach(function (d, i) { d.classList.toggle('active', i === active); });
 }
 
 function renderIndex(letters, hotVisible) {
@@ -390,7 +436,7 @@ function applyScenario(key) {
   }
 
   state.scenario = key;
-  state.historyOpen = true;
+  state.historyMode = 'peek';
   state.q = '';
   $('#searchInput').value = '';
   saveHistory();
@@ -422,11 +468,23 @@ document.addEventListener('click', function (e) {
     if (state.tab === el.dataset.tab) return;
     state.tab = el.dataset.tab;
     state.q = '';
+    state.historyMode = 'peek';
     $('#searchInput').value = '';
     $('#screen').scrollTop = 0;
     render();
+  } else if (act === 'guess-dot') {
+    const row = $('.guess-row');
+    if (!row) return;
+    const pages = $$('.guess-dot').length;
+    const index = Number(el.dataset.page);
+    const max = row.scrollWidth - row.clientWidth;
+    row.scrollTo({ left: pages > 1 ? max * index / (pages - 1) : 0, behavior: 'smooth' });
   } else if (act === 'toggle-history') {
-    state.historyOpen = !state.historyOpen;
+    if (buildHistory().length > 2) {
+      state.historyMode = state.historyMode === 'expanded' ? 'hidden' : 'expanded';
+    } else {
+      state.historyMode = state.historyMode === 'hidden' ? 'peek' : 'hidden';
+    }
     const top = $('#screen').scrollTop;
     render();
     $('#screen').scrollTop = top;
