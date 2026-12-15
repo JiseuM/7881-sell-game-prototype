@@ -87,8 +87,6 @@ function renderHistory(items) {
   return '<section class="section" id="sec-history">' +
     '<button class="sec-head as-btn" data-act="toggle-history" aria-expanded="' + state.historyOpen + '">' +
       '<span class="sec-title">历史发布</span>' +
-      (state.historyOpen ? '<span class="sec-hint">近 90 天 · ' + items.length + ' 条' +
-        (items.length > 5 ? ' · 上下滑动' : '') + '</span>' : '') +
       '<span class="chev' + (state.historyOpen ? ' open' : '') + '">' + icon('down') + '</span>' +
     '</button>' +
     (state.historyOpen ? '<ol class="hist-list">' + items.map(function (x, i) {
@@ -106,7 +104,6 @@ function renderGuess(items) {
   return '<section class="section" id="sec-guess">' +
     '<div class="sec-head">' +
       '<span class="sec-title">猜你想卖</span>' +
-      (scroll ? '<span class="sec-hint">左右滑动</span>' : '') +
     '</div>' +
     '<div class="' + (scroll ? 'guess-row' : 'grid') + '">' +
       items.map(function (x) { return card(x.g, x.reason); }).join('') +
@@ -139,7 +136,6 @@ function renderHot(items) {
   return '<section class="section" id="sec-hot">' +
     '<div class="sec-head">' +
       '<span class="sec-title">热门推荐</span>' +
-      '<span class="sec-hint">' + items.length + ' 款</span>' +
     '</div>' +
     '<div class="grid">' + items.map(card).join('') + '</div>' +
   '</section>';
@@ -161,7 +157,6 @@ function renderList(list) {
   return '<section class="section" id="sec-list">' +
     '<div class="sec-head">' +
       '<span class="sec-title">全部游戏</span>' +
-      '<span class="sec-hint">按首字母</span>' +
     '</div>' +
     groups.map(function (gr) {
       return '<div class="letter-group" id="group-' + gr.letter + '">' +
@@ -184,8 +179,7 @@ function renderSearch() {
     '</div></section>';
   }
   return '<section class="section">' +
-    '<div class="sec-head"><span class="sec-title">搜索结果</span>' +
-      '<span class="sec-hint">' + list.length + ' 款</span></div>' +
+    '<div class="sec-head"><span class="sec-title">搜索结果</span></div>' +
     '<div class="grid">' + list.map(card).join('') + '</div>' +
   '</section>';
 }

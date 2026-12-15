@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>我要卖 · 选择游戏（5160 原型 v2.0 · Tab 合并版）</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+<aside class="rules" aria-label="原型规则说明">
+  <header class="rules-head">
+    <div class="rules-kicker">需求 5160 · 优化 APP「我要卖」流程与交互</div>
+    <h1 class="rules-title">选择游戏页 · Tab 合并版</h1>
+    <p class="rules-sub">v2.0 在 v1.0 基础上，把「热门推荐 / 猜你想卖 / 历史发布」三个独立模块合并成一行 Tab，并支持长按拖动自定义顺序；其余规则与 v1.0 一致。数据均为 mock。</p>
+    <div class="rules-meta">
+      <span class="ver">v2.0</span>
+      <span>Wiki 40158869</span>
+      <span>默认顺序：热门 → 猜你想卖 → 历史</span>
+    </div>
+  </header>
+
+  <section class="rule">
+    <h2><i>0</i>通用规则</h2>
+    <ul>
+      <li><b>入口</b>：点击首页「我要卖」直接进入本页，<b>取消中转页</b>。</li>
+      <li><b>布局</b>：默认「全部」页签，一行 5 个游戏宫格；页签为 全部 / 手游 / 端游 / 魔兽系列。</li>
+      <li><b>选择</b>：点击任一游戏直达发布表单，并选中该游戏。</li>
+      <li><b>过滤</b>：四个位置均按当前页签的游戏类型过滤。</li>
+      <li><b>定位条</b>：字母索引对应首字母分组；顶部「热」切换到热门推荐 Tab。</li>
+    </ul>
+  </section>
+
+  <section class="rule">
+    <h2><i>1</i>模块 Tab<span class="pos">v2.0 新增 · 合并区</span></h2>
+    <dl class="spec">
+      <dt>组成</dt><dd>热门推荐、猜你想卖、历史发布<b>合并为一行 Tab</b>，同一时间只展示一个模块内容。</dd>
+      <dt>默认顺序</dt><dd><b>热门推荐 ＞ 猜你想卖 ＞ 历史发布</b>，默认选中热门推荐。</dd>
+      <dt>调整顺序</dt><dd>长按 Tab 约 0.2 秒后左右拖动（也可直接左右拖动），松手即生效；拖动过程中被拖 Tab 高亮，位置实时让位。</dd>
+      <dt>保存范围</dt><dd>顺序仅保存在本机（localStorage），换设备、清缓存后回到默认顺序。</dd>
+      <dt>切换</dt><dd>点击 Tab 就地切换下方内容，不跳页、不改变页面滚动位置。</dd>
+      <dt>空态</dt><dd>模块无数据 → 对应 Tab 隐藏；当前 Tab 被隐藏时自动切到第一个可见 Tab；三个都空 → 合并区整体隐藏。</dd>
+      <dt>过滤</dt><dd>三个模块均按当前页签（全部/手游/端游/魔兽系列）过滤后再判断空态。</dd>
+    </dl>
+  </section>
+
+  <section class="rule">
+    <h2><i>2</i>热门推荐<span class="pos">Tab 内容 1 · 运营配置</span></h2>
+    <dl class="spec">
+      <dt>数据源</dt><dd>BOSS-网站内容-广告位内容配置。</dd>
+      <dt>顺序</dt><dd>按广告位列表内容排序。</dd>
+      <dt>展示</dt><dd>一行 5 个，最多 2 行 10 个；不足 10 个按实际数量，超过则截取前 10。</dd>
+      <dt>空态</dt><dd>游戏库无任何「热门」标签 → 隐藏该 Tab。</dd>
+    </dl>
+  </section>
+
+  <section class="rule">
+    <h2><i>3</i>猜你想卖<span class="pos">Tab 内容 2 · 兴趣推荐</span></h2>
+    <dl class="spec">
+      <dt>数据源</dt><dd>近 90 天内预发布、发布、估价、购买、浏览过的游戏。</dd>
+      <dt>优先级</dt><dd><b>预发布 ＞ 发布 ＞ 估价 ＞ 购买 ＞ 浏览</b>。</dd>
+      <dt>去重</dt><dd>同一游戏存在多种行为时，仅保留最高优先级行为及其发生时间。</dd>
+      <dt>排序</dt><dd>按保留行为的发生时间倒序（最近 → 最远）。</dd>
+      <dt>示例</dt><dd>A 游戏 80 天前发布、昨天浏览 → 按发布（80 天前）排序靠后；B 游戏 3 天前购买、80 天前浏览 → 按购买排序靠前；展示顺序 B - A。</dd>
+      <dt>展示</dt><dd>宫格一行 5 个、最多 2 行 10 个，保留行为标签。</dd>
+      <dt>空态</dt><dd>近 90 天 5 类行为均为空 → 隐藏该 Tab。</dd>
+    </dl>
+  </section>
+
+  <section class="rule">
+    <h2><i>4</i>历史发布<span class="pos">Tab 内容 3 · 选游戏捷径</span></h2>
+    <dl class="spec">
+      <dt>展示</dt><dd>记录需<b>具体到发布路径</b>（游戏/大类/二级类/区服/发货方式）；默认展示 5 行，更多内容在列表内垂直滑动查看，最多 10 条。</dd>
+      <dt>数据</dt><dd>近 90 天发布记录，按最近发布时间倒序，最多 10 条；同一路径去重，不同路径可同时出现。</dd>
+      <dt>点击</dt><dd>直达发布表单，选中该游戏并<b>带入发布路径</b>；商品标题、价格不做预填。</dd>
+      <dt>空态</dt><dd>近 90 天无发布记录 → 隐藏该 Tab。</dd>
+    </dl>
+  </section>
+
+  <section class="rule">
+    <h2><i>5</i>游戏列表<span class="pos">位置 · 全量游戏</span></h2>
+    <dl class="spec">
+      <dt>数据源</dt><dd>游戏库全量游戏。</dd>
+      <dt>顺序</dt><dd>按名称首字母排序（中文取拼音首字母）。</dd>
+      <dt>展示</dt><dd>一行 5 个，行数不限；HOT、NEW 标签按历史规则展示。</dd>
+      <dt>定位</dt><dd>右侧定位条点「热」切到热门推荐 Tab 并滚动到合并区；点字母定位对应首字母分组。</dd>
+      <dt>过滤</dt><dd>按当前页签的游戏类型过滤。</dd>
+    </dl>
+  </section>
+
+  <section class="rule">
+    <h2><i>6</i>边界与降级</h2>
+    <dl class="spec spec-wide">
+      <dt>新用户</dt><dd>近 90 天无 5 类行为 → 隐藏猜你想卖、历史发布 Tab；合并区只剩热门推荐。</dd>
+      <dt>全部为空</dt><dd>三个模块都无数据 → 合并区整体隐藏，页面 = 页签 + 首字母列表。</dd>
+      <dt>热门 &lt; 5</dt><dd>展示 1 行，按实际数量。</dd>
+      <dt>热门 &gt; 10</dt><dd>按「游戏排序管理 → 新游标签优先 → 名称首字母」截取前 10。</dd>
+      <dt>历史 &gt; 5</dt><dd>列表固定 5 行高度，其余记录在列表内垂直滑动查看。</dd>
+      <dt>顺序异常</dt><dd>本地顺序缺失、重复或含未知模块 → 回落到默认顺序（热门推荐 → 猜你想卖 → 历史发布）。</dd>
+      <dt>重复游戏</dt><dd>历史发布与猜你想卖允许重叠（选游戏捷径 vs 兴趣推荐）。</dd>
+    </dl>
+  </section>
+
+  <section class="rule">
+    <h2><i>7</i>版本对比</h2>
+    <dl class="spec spec-wide">
+      <dt>v1.0</dt><dd>三个模块纵向排列（热门推荐 / 猜你想卖 / 历史发布），顺序固定，页面较长。</dd>
+      <dt>v2.0</dt><dd>三个模块合并为一行 Tab，默认顺序 热门推荐 → 猜你想卖 → 历史发布，支持长按拖动排序，首屏更短。</dd>
+      <dt>不变</dt><dd>入口、页签、宫格、游戏列表、发布跳转、各模块原有规则均不变。</dd>
+    </dl>
+  </section>
+
+  <section class="rule">
+    <h2><i>8</i>演示场景</h2>
+    <dl class="rule-dl">
+      <dt>默认数据</dt><dd>三个 Tab 均有数据，当前选中热门推荐</dd>
+      <dt>新用户空态</dt><dd>合并区只剩热门推荐 Tab</dd>
+      <dt>魔兽系列页签</dt><dd>合并区只剩历史发布 Tab</dd>
+      <dt>无热门推荐</dt><dd>热门推荐 Tab 隐藏，默认切到猜你想卖</dd>
+      <dt>清空历史发布</dt><dd>历史发布 Tab 隐藏</dd>
+      <dt>恢复默认顺序</dt><dd>把 Tab 顺序还原为 热门推荐 → 猜你想卖 → 历史发布</dd>
+    </dl>
+  </section>
+
+  <section class="rule rule-pending">
+    <h2><i>!</i>待确认</h2>
+    <ul>
+      <li>Tab 顺序是否需要跨端/账号同步（当前原型仅本机保存）。</li>
+      <li>Tab 内容是否支持左右滑动切换（当前仅点击 + 长按排序）。</li>
+      <li>默认顺序是否随人群/灰度变化（如老用户历史发布前置）。</li>
+      <li>需求状态以 RMT 为准。</li>
+    </ul>
+  </section>
+
+  <footer class="rules-foot">
+    <span>v2.0 · 静态原型 · 数据均为 mock</span>
+    <span class="rules-links">
+      <a href="https://jiseum.github.io/7881-sell-game-prototype/v2/" target="_blank" rel="noreferrer">在线预览</a>
+      <a href="https://jiseum.github.io/7881-sell-game-prototype/" target="_blank" rel="noreferrer">对比 v1.0</a>
+      <a href="https://github.com/JiseuM/7881-sell-game-prototype" target="_blank" rel="noreferrer">GitHub</a>
+    </span>
+  </footer>
+</aside>
+
+<div class="phone" id="phone">
+  <div class="statusbar">
+    <span class="time">19:21</span>
+    <span class="status-icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3.2a10.5 10.5 0 0 1 14 0"/><path d="M3.6 5.9a6.6 6.6 0 0 1 8.8 0"/><path d="M6.2 8.5a2.8 2.8 0 0 1 3.6 0"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true"><rect x="0.6" y="0.6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity=".35"/><rect x="2.2" y="2.2" width="17.8" height="7.6" rx="1.8" fill="currentColor"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <header class="nav">
+    <button class="back" data-act="back" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="search" placeholder="请搜索您心仪的游戏" autocomplete="off">
+    </div>
+  </header>
+
+  <main class="screen" id="screen">
+    <div class="tabs-wrap">
+      <nav class="tabs" id="tabs" aria-label="游戏分类">
+        <button class="tab active" data-act="tab" data-tab="all">全部</button>
+        <button class="tab" data-act="tab" data-tab="mobile">手游</button>
+        <button class="tab" data-act="tab" data-tab="pc">端游</button>
+        <button class="tab" data-act="tab" data-tab="wow">魔兽系列</button>
+      </nav>
+    </div>
+    <div id="content"></div>
+  </main>
+
+  <div class="publish-view" id="publishView" hidden>
+    <div class="pub-nav">
+      <button class="back" data-act="close-publish" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="pub-title">发布商品</div>
+      <span class="pub-step">1/3</span>
+    </div>
+    <div class="pub-body" id="pubBody"></div>
+    <div class="pub-footer">
+      <button class="primary" data-act="submit-publish">发布</button>
+    </div>
+  </div>
+
+  <div class="alpha-index" id="alphaIndex" aria-label="字母定位"></div>
+  <button class="demo-fab" data-act="open-demo" aria-label="演示场景">演示</button>
+
+  <div class="mask" id="mask" data-act="close-sheet"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+</div>
+<script src="mock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

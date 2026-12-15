@@ -746,3 +746,13 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: opacity .2s ease, transform .2s ease;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 版本标记 */
+.rules-meta .ver {
+  color: var(--accent);
+  font-weight: 700;
+  background: rgba(255, 106, 0, .08);
+  border: 1px solid rgba(255, 106, 0, .28);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
