@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>我要卖 · 选择游戏（5160 原型）</title>
+<title>我要卖 · 选择游戏（5409 原型）</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="stage">
 <aside class="rules" aria-label="原型规则说明">
   <header class="rules-head">
-    <div class="rules-kicker">需求 5160 · 优化 APP「我要卖」流程与交互</div>
+    <div class="rules-kicker">需求 5409 · 优化 APP「我要卖」流程与交互</div>
     <h1 class="rules-title">选择游戏页 · 规则说明</h1>
     <p class="rules-sub">以下为 Wiki PRD-2026-09 的精简规则；旁边为高保真交互原型，数据均为 mock。可用右下角「演示」切换空态场景验证。</p>
     <div class="rules-meta">
@@ -68,11 +68,11 @@
   <section class="rule">
     <h2><i>3</i>热门推荐<span class="pos">位置 3 · 运营配置</span></h2>
     <dl class="spec">
-      <dt>数据源</dt><dd>BOSS-网站内容-广告位内容配置。</dd>
-      <dt>顺序</dt><dd>按广告位列表内容排序。</dd>
-      <dt>展示</dt><dd>一行 5 个，最多 2 行 10 个；不足 10 个按实际数量，超过则截取前 10。</dd>
+      <dt>数据源</dt><dd>BOSS-运营管理-游戏配置中的「是否热门」。</dd>
+      <dt>顺序</dt><dd>按游戏列表设置的排序进行。</dd>
+      <dt>展示</dt><dd>一行 5 个，最多 2 行 10 个；不足 10 个按实际数量，超过 10 个按「游戏排序管理 → 新游标签优先 → 名称首字母」截取前 10。</dd>
       <dt>过滤</dt><dd>按当前页签的游戏类型过滤。</dd>
-      <dt>空态</dt><dd>游戏库无任何「热门」标签 → 隐藏整个模块。</dd>
+      <dt>空态</dt><dd>无任何游戏勾选「是否热门」→ 隐藏整个模块。</dd>
     </dl>
   </section>
 
@@ -99,7 +99,7 @@
       <dt>热门 &gt; 10</dt><dd>按「游戏排序管理 → 新游标签优先 → 名称首字母」截取前 10。</dd>
       <dt>猜你想卖 ≤ 5</dt><dd>静态展示，不出现横滑。</dd>
       <dt>重复游戏</dt><dd>历史发布与猜你想卖允许重叠（选游戏捷径 vs 兴趣推荐）。</dd>
-      <dt>无热门标签</dt><dd>隐藏位置 3；页面 = 页签 + 位置 1/2 + 首字母列表。</dd>
+      <dt>无热门游戏</dt><dd>隐藏位置 3；页面 = 页签 + 位置 1/2 + 首字母列表。</dd>
     </dl>
   </section>
 
@@ -109,7 +109,7 @@
       <dt>默认数据</dt><dd>全部页签，四个模块均有数据；历史发布展示完整路径</dd>
       <dt>新用户空态</dt><dd>隐藏历史发布与猜你想卖</dd>
       <dt>魔兽系列页签</dt><dd>猜你想卖、热门推荐为空，仅保留全部游戏</dd>
-      <dt>无热门推荐</dt><dd>游戏库无热门标签，隐藏热门推荐</dd>
+      <dt>无热门推荐</dt><dd>游戏配置无「是否热门」勾选，隐藏热门推荐</dd>
       <dt>清空历史发布</dt><dd>仅隐藏历史发布，其余模块保留</dd>
     </dl>
   </section>
