@@ -91,7 +91,7 @@ const CATEGORIES = {
   wow: ['账号', '金币', '代练']
 };
 
-/* 热门推荐：BOSS 广告位内容配置顺序（演示取前 15） */
+/* 热门推荐：BOSS 广告位内容配置顺序（演示取前 10） */
 const HOT_IDS = [
   'wzry', 'sjx', 'hpjy', 'wwyq', 'cszxxd', 'hyrz', 'jxsj4', 'aqtw',
   'cfshou', 'ys', 'sgsh', 'mc', 'smzd', 'tymddsy', 'gy'
@@ -115,8 +115,19 @@ const GUESS = [
   { id: 'wzry', reason: '浏览', daysAgo: 1 }
 ];
 
-/* 历史发布：近 90 天内发布过的游戏，按最近发布时间倒序 */
+/* 历史发布：近 90 天发布记录，需具体到发布路径（游戏/大类/二级类/区服/发货方式），
+   按最近发布时间倒序，最多展示 10 条 */
 const HISTORY_SEED = [
-  'wzry', 'hpjy', 'ys', 'mc', 'jdq', 'dnf',
-  'wow', 'cfshou', 'bhxqtd', 'lol', 'wwyq', 'gy'
+  { id: 'wzry', path: '王者荣耀/游戏官方/账号回收/苹果QQ/全区/全服' },
+  { id: 'wzry', path: '王者荣耀/游戏官方/账号/苹果QQ/全区/全服/平台发货' },
+  { id: 'wowclassic', path: '魔兽世界怀旧服/CDK时装/国服/哈霍兰/卖家发货' },
+  { id: 'dnf', path: '地下城与勇士/游戏币/电信(跳跃版)/跨5/平台发货' },
+  { id: 'ys', path: '原神/账号/官服/天空岛/卖家发货' },
+  { id: 'hpjy', path: '和平精英/账号/苹果QQ/全区/全服/平台发货' },
+  { id: 'mc', path: '鸣潮/账号/官服/全球服/平台发货' },
+  { id: 'jdq', path: '绝地求生/账号/Steam/全球服/卖家发货' },
+  { id: 'lol', path: '英雄联盟/账号/电信/艾欧尼亚/平台发货' },
+  { id: 'bhxqtd', path: '崩坏：星穹铁道/账号/官服/星穹列车/平台发货' },
+  { id: 'gy', path: '光遇/账号/网易/国服/平台发货' },
+  { id: 'cfshou', path: '穿越火线：枪战王者/游戏币/安卓QQ/全区/全服/平台发货' }
 ];

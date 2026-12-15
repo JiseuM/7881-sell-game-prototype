@@ -289,6 +289,53 @@ button { -webkit-tap-highlight-color: transparent; }
   grid-template-columns: repeat(5, 1fr);
   gap: 12px 6px;
 }
+
+/* 历史发布：具体到发布路径的纵向列表 */
+.hist-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  /* 默认展示 5 行，超出部分垂直滑动（行高 1.65em + 上下内边距 16px + 1px 分隔线） */
+  max-height: calc((1.65em + 17px) * 5);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #e3e5ea transparent;
+}
+.hist-list::-webkit-scrollbar { width: 3px; }
+.hist-list::-webkit-scrollbar-track { background: transparent; }
+.hist-list::-webkit-scrollbar-thumb { background: #e3e5ea; border-radius: 3px; }
+.hist-list::-webkit-scrollbar-thumb:hover { background: #d3d6dc; }
+.hist-list li + li .hist-item { border-top: 1px solid #f7f8f9; }
+.hist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.hist-item:active { background: #fafafa; }
+.hist-idx {
+  flex: none;
+  min-width: 16px;
+  color: #b3b5bb;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.hist-path {
+  flex: 1;
+  color: #3d3f45;
+  font-size: 11.5px;
+  line-height: 1.65;
+  word-break: break-all;
+}
 .game {
   min-width: 0;
   display: flex;
@@ -562,6 +609,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .pub-game-main { flex: 1; min-width: 0; }
 .pub-game-name { font-size: 15px; font-weight: 700; }
 .pub-game-meta { margin-top: 3px; color: #9a9ca3; font-size: 11.5px; }
+.pub-game-meta.path { color: #6b6e76; line-height: 1.55; word-break: break-all; }
 .pub-badge { flex: none; color: var(--accent); font-size: 11px; }
 .pub-label { margin: 18px 0 8px; font-size: 13px; font-weight: 600; }
 .pub-input {

@@ -7,24 +7,29 @@ const $$ = function (sel, root) {
   return Array.prototype.slice.call((root || document).querySelectorAll(sel));
 };
 
-const HISTORY_KEY = 'sell5160.history.v2';
+const HISTORY_KEY = 'sell5160.history.v3';
 const SEED_HISTORY = HISTORY_SEED.slice();
 
 const state = {
   tab: 'all',
   q: '',
   history: loadHistory(),
-  historyOpen: false,
+  historyOpen: true,
   hotOff: false,
   guessOff: false,
   scenario: 'default',
-  pendingId: null
+  pendingId: null,
+  pendingPath: ''
 };
 
 function loadHistory() {
   try {
     const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
-    if (Array.isArray(raw)) return raw.slice(0, 10);
+    if (Array.isArray(raw)) {
+      return raw.filter(function (x) {
+        return x && typeof x.id === 'string' && typeof x.path === 'string';
+      }).slice(0, 10);
+    }
   } catch (e) {}
   return SEED_HISTORY.slice();
 }
@@ -82,10 +87,17 @@ function renderHistory(items) {
   return '<section class="section" id="sec-history">' +
     '<button class="sec-head as-btn" data-act="toggle-history" aria-expanded="' + state.historyOpen + '">' +
       '<span class="sec-title">历史发布</span>' +
-      (state.historyOpen ? '<span class="sec-hint">近 90 天 · ' + items.length + ' 款</span>' : '') +
+      (state.historyOpen ? '<span class="sec-hint">近 90 天 · ' + items.length + ' 条' +
+        (items.length > 5 ? ' · 上下滑动' : '') + '</span>' : '') +
       '<span class="chev' + (state.historyOpen ? ' open' : '') + '">' + icon('down') + '</span>' +
     '</button>' +
-    (state.historyOpen ? '<div class="grid">' + items.map(card).join('') + '</div>' : '') +
+    (state.historyOpen ? '<ol class="hist-list">' + items.map(function (x, i) {
+      return '<li><button class="hist-item" data-act="pick" data-id="' + x.g.id + '" ' +
+        'data-path="' + esc(x.path) + '" aria-label="按历史路径发布 ' + esc(x.path) + '">' +
+        '<span class="hist-idx">' + (i + 1) + '.</span>' +
+        '<span class="hist-path">' + esc(x.path) + '</span>' +
+      '</button></li>';
+    }).join('') + '</ol>' : '') +
   '</section>';
 }
 
@@ -192,8 +204,12 @@ function render() {
   }
 
   const history = state.history
-    .map(function (id) { return gameById(id); })
-    .filter(function (g) { return g && inTab(g); })
+    .map(function (rec) {
+      const g = gameById(rec.id);
+      if (!g || !inTab(g)) return null;
+      return { g: g, path: rec.path };
+    })
+    .filter(Boolean)
     .slice(0, 10);
 
   const guess = state.guessOff ? [] : buildGuess();
@@ -201,7 +217,7 @@ function render() {
   const hot = state.hotOff ? [] : HOT_IDS
     .map(function (id) { return gameById(id); })
     .filter(function (g) { return g && inTab(g); })
-    .slice(0, 15);
+    .slice(0, 10);
 
   const list = GAMES.filter(inTab).slice().sort(function (a, b) {
     if (a.letter !== b.letter) return a.letter < b.letter ? -1 : 1;
@@ -267,10 +283,11 @@ function closeSheet() {
   $('#sheet').classList.remove('show');
 }
 
-function openPublish(id) {
+function openPublish(id, path) {
   const g = gameById(id);
   if (!g) return;
   state.pendingId = id;
+  state.pendingPath = path || '';
   const catKey = g.tabs.indexOf('mobile') > -1 ? 'mobile' :
     (g.tabs.indexOf('pc') > -1 ? 'pc' : 'wow');
   const cats = CATEGORIES[catKey];
@@ -282,7 +299,9 @@ function openPublish(id) {
       '<span class="pub-cover" style="' + coverStyle(g) + '">' + esc(g.abbr) + '</span>' +
       '<div class="pub-game-main">' +
         '<div class="pub-game-name">' + esc(g.name) + '</div>' +
-        '<div class="pub-game-meta">' + types + (g.sync ? ' · 端手同步' : '') + '</div>' +
+        '<div class="pub-game-meta' + (path ? ' path' : '') + '">' +
+          esc(path || (types + (g.sync ? ' · 端手同步' : ''))) +
+        '</div>' +
       '</div>' +
       '<span class="pub-badge">已选择</span>' +
     '</div>' +
@@ -296,7 +315,7 @@ function openPublish(id) {
     '<label class="pub-input"><input placeholder="请输入商品标题（不预填）"></label>' +
     '<div class="pub-label">出售价格</div>' +
     '<label class="pub-input"><span class="unit">¥</span><input type="number" placeholder="0.00"><span class="unit">元</span></label>' +
-    '<div class="pub-note">原型演示：进入发布表单时仅选中游戏，商品信息不做预填。</div>';
+    '<div class="pub-note">原型演示：仅选中游戏与发布路径，商品标题、价格不做预填。</div>';
 
   closeSheet();
   $('#publishView').hidden = false;
@@ -307,10 +326,14 @@ function submitPublish() {
   const id = state.pendingId;
   const g = gameById(id);
   if (id) {
-    state.history = [id].concat(state.history.filter(function (x) { return x !== id; })).slice(0, 10);
+    const path = state.pendingPath || (g.name + '/账号/全区/全服');
+    state.history = [{ id: id, path: path }].concat(state.history.filter(function (x) {
+      return x.path !== path;
+    })).slice(0, 10);
     saveHistory();
   }
   state.pendingId = null;
+  state.pendingPath = '';
   $('#publishView').hidden = true;
   render();
   toast('发布成功，已加入历史发布（原型演示）' + (g ? ' · ' + g.name : ''));
@@ -373,6 +396,7 @@ function applyScenario(key) {
   }
 
   state.scenario = key;
+  state.historyOpen = true;
   state.q = '';
   $('#searchInput').value = '';
   saveHistory();
@@ -413,9 +437,10 @@ document.addEventListener('click', function (e) {
     render();
     $('#screen').scrollTop = top;
   } else if (act === 'pick') {
-    openPublish(el.dataset.id);
+    openPublish(el.dataset.id, el.dataset.path);
   } else if (act === 'close-publish') {
     state.pendingId = null;
+    state.pendingPath = '';
     $('#publishView').hidden = true;
   } else if (act === 'submit-publish') {
     submitPublish();
